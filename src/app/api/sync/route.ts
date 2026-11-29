@@ -1,40 +1,25 @@
 import { NextResponse } from "next/server";
-import { exec } from "child_process";
-import path from "path";
-import { promisify } from "util";
-import { getAllJobs } from "@/lib/jobs";
-
-const execPromise = promisify(exec);
+import { getMergedJobs, fetchLiveTelegramJobs } from "@/lib/telegramLive";
 
 export async function GET() {
   try {
-    const projectRoot = process.cwd();
-    const scriptPath = path.join(projectRoot, "backend", "sync_portal.py");
-    
-    // Attempt running python sync script
-    try {
-      const { stdout, stderr } = await execPromise(`python "${scriptPath}"`, {
-        timeout: 25000,
-      });
-      console.log("[API Sync] Scraper Output:", stdout);
-      if (stderr) console.error("[API Sync] Scraper Stderr:", stderr);
-    } catch (e) {
-      console.warn("[API Sync] Python execution timed out or finished with note, falling back to cached state:", e);
-    }
-
-    const currentJobs = getAllJobs();
+    const liveJobs = await fetchLiveTelegramJobs();
+    const allMerged = await getMergedJobs();
 
     return NextResponse.json({
       success: true,
-      message: "Telegram and official source sync completed.",
-      total: currentJobs.length,
+      message: `Telegram live sync complete. ${liveJobs.length} live channel announcements processed.`,
+      liveCount: liveJobs.length,
+      total: allMerged.length,
       timestamp: new Date().toISOString(),
+      recentAlerts: liveJobs.slice(0, 3).map((j) => j.title),
     });
   } catch (err: any) {
+    console.error("[API Sync] Live scan error:", err);
     return NextResponse.json(
       {
         success: false,
-        error: err.message || "Failed to trigger sync",
+        error: err.message || "Failed to trigger live sync",
       },
       { status: 500 }
     );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Sparkles, Building2, CheckCircle2, ShieldCheck, TrendingUp, Layers, GraduationCap } from "lucide-react";
+import { Search, Sparkles, Building2, CheckCircle2, ShieldCheck, TrendingUp, Layers, GraduationCap, X } from "lucide-react";
 
 interface HeroBannerProps {
   onSearch: (q: string) => void;
@@ -26,9 +26,24 @@ export default function HeroBanner({
 }: HeroBannerProps) {
   const [searchInput, setSearchInput] = useState("");
 
+  const scrollToJobs = () => {
+    setTimeout(() => {
+      const el = document.getElementById("all-jobs");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 50);
+  };
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSearch(searchInput);
+    scrollToJobs();
+  };
+
+  const handleClear = () => {
+    setSearchInput("");
+    onSearch("");
   };
 
   const quickQuals = [
@@ -99,11 +114,21 @@ export default function HeroBanner({
               placeholder="Search by Post, Commission (UPSC, SSC, RRB), State, or Degree..."
               className="w-full px-3 py-2 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none bg-transparent"
             />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="p-1 text-slate-400 hover:text-slate-600 mr-2 cursor-pointer"
+                title="Clear search"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
             <button
               type="submit"
-              className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-medium text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-xs transition shrink-0 cursor-pointer"
+              className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-medium text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-xs transition shrink-0 cursor-pointer flex items-center gap-1.5"
             >
-              Search Jobs
+              <span>Search Jobs</span>
             </button>
           </div>
         </form>
@@ -119,7 +144,10 @@ export default function HeroBanner({
             return (
               <button
                 key={q}
-                onClick={() => onSelectQualification(q)}
+                onClick={() => {
+                  onSelectQualification(q);
+                  scrollToJobs();
+                }}
                 className={`px-3 py-1 rounded-full font-medium transition cursor-pointer ${
                   isActive
                     ? "bg-slate-900 text-white shadow-xs"

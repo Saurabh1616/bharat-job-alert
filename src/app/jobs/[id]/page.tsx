@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { getJobById, getAllJobs } from "@/lib/jobs";
+import { getAllJobs } from "@/lib/jobs";
+import { findJobById } from "@/lib/telegramLive";
 import {
   ShieldCheck,
   Building2,
@@ -34,7 +35,7 @@ export async function generateStaticParams() {
 
 export default async function JobDetailPage({ params }: JobPageProps) {
   const { id } = await params;
-  const job = getJobById(id);
+  const job = await findJobById(id);
 
   if (!job) {
     notFound();

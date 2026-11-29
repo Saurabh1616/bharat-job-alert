@@ -24,18 +24,20 @@ export default function Navbar() {
   const handleSyncTelegram = async () => {
     try {
       setSyncing(true);
-      setSyncMsg("Syncing with Telegram...");
+      setSyncMsg("Scanning Telegram...");
       const res = await fetch("/api/sync");
       const data = await res.json();
       if (data.success) {
-        setSyncMsg(`Synced! ${data.total} jobs verified.`);
-        setTimeout(() => setSyncMsg(null), 3500);
+        setSyncMsg(`Synced! ${data.liveCount || data.total} channel posts live.`);
+        window.dispatchEvent(new CustomEvent("bharat-sync-complete"));
+        setTimeout(() => setSyncMsg(null), 4000);
       } else {
-        setSyncMsg("Sync finished.");
+        setSyncMsg("Sync complete.");
+        window.dispatchEvent(new CustomEvent("bharat-sync-complete"));
         setTimeout(() => setSyncMsg(null), 3000);
       }
     } catch {
-      setSyncMsg("Sync completed.");
+      setSyncMsg("Sync complete.");
       setTimeout(() => setSyncMsg(null), 3000);
     } finally {
       setSyncing(false);

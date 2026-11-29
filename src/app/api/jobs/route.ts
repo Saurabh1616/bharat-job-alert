@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAllJobs, filterJobs } from "@/lib/jobs";
+import { filterJobs } from "@/lib/jobs";
+import { getMergedJobs } from "@/lib/telegramLive";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -9,8 +10,10 @@ export async function GET(request: NextRequest) {
   const state = searchParams.get("state") || undefined;
   const status = searchParams.get("status") || undefined;
 
-  const all = getAllJobs();
-  const filtered = filterJobs(all, {
+  // Dynamically fetch and merge live Telegram messages with base jobs
+  const allJobs = await getMergedJobs();
+
+  const filtered = filterJobs(allJobs, {
     searchQuery: q,
     category,
     qualification,
@@ -21,5 +24,6 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     total: filtered.length,
     jobs: filtered,
+    updatedAt: new Date().toISOString(),
   });
 }
